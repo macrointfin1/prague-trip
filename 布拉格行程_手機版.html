@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>布拉格行程　Praha Itinerary</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif;background:#f2f2f7;color:#1a1a1a}
+#header{background:#1a1a1a;color:#fff;padding:16px 18px}
+#header h1{font-size:19px;font-weight:700;letter-spacing:.03em}
+#header p{font-size:12px;color:#aaa;margin-top:4px}
+#tabs{display:flex;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:12px 18px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:#888;white-space:nowrap;transition:all .2s}
+.tab.active{color:#fff;border-bottom-color:transparent}
+.tab[data-day="1"].active{background:#1D9E75}
+.tab[data-day="2"].active{background:#185FA5}
+.tab[data-day="3"].active{background:#854F0B}
+.tab[data-day="4"].active{background:#444441}
+.day-panel{display:none;padding:14px}
+.day-panel.active{display:block}
+.day-banner{border-radius:12px;padding:14px 16px;margin-bottom:14px;color:#fff}
+.d1{background:#1D9E75}.d2{background:#185FA5}.d3{background:#854F0B}.d4{background:#444441}
+.day-banner h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.day-banner p{font-size:12px;opacity:.88;line-height:1.5}
+.route-box{background:#fff;border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12px;color:#555;line-height:1.65;border-left:4px solid #ccc}
+.rb1{border-left-color:#1D9E75}.rb2{border-left-color:#185FA5}.rb3{border-left-color:#854F0B}.rb4{border-left-color:#444441}
+.route-box strong{color:#1a1a1a;font-size:11px;display:block;margin-bottom:4px;letter-spacing:.04em}
+.stop-card{background:#fff;border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.stop-card.metro{opacity:.85}
+.card-top{display:flex;align-items:stretch;min-height:0}
+.card-accent{width:5px;flex-shrink:0}
+.card-body{flex:1;padding:12px 12px 10px 12px}
+.card-time{font-size:11px;color:#999;margin-bottom:3px}
+.card-name{font-size:14px;font-weight:700;color:#1a1a1a;line-height:1.35;margin-bottom:5px}
+.card-name.new{color:#0F6E56}
+.card-desc{font-size:12px;color:#555;line-height:1.6;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tag{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500}
+.t-sight{background:#E1F5EE;color:#085041}
+.t-food{background:#FFF3E0;color:#7B3F00}
+.t-trans{background:#F0F0F0;color:#444}
+.t-tip{background:#E3F2FD;color:#0D47A1}
+.t-warn{background:#FBE9E7;color:#8B1A00}
+.t-new{background:#C8F5E5;color:#085041;font-weight:700}
+.gmaps-btn{display:flex;align-items:center;gap:7px;background:#4285F4;color:#fff;border:none;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;width:fit-content}
+.gmaps-btn svg{flex-shrink:0}
+.gmaps-btn:active{background:#3367D6}
+.metro-row{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#f8f8f8;border-top:1px solid #f0f0f0}
+.metro-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.metro-label{font-size:11px;color:#666}
+.section-sep{height:6px}
+.hotel-badge{display:inline-flex;align-items:center;gap:4px;background:#E3F2FD;color:#0D47A1;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;margin-bottom:6px}
+.new-badge{display:inline-flex;align-items:center;gap:4px;background:#C8F5E5;color:#085041;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;margin-bottom:6px}
+.tip-footer{background:#FFFDE7;border-radius:10px;padding:11px 14px;margin-top:4px;font-size:12px;color:#5D4037;line-height:1.65}
+.tip-footer strong{display:block;margin-bottom:4px;font-size:11px;color:#3E2723}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>布拉格行程　Praha Itinerary</h1>
+  <p>Mamaison Residence Downtown Prague　Na Rybníčku 5, Praha 2</p>
+</div>
+
+<div id="tabs">
+  <div class="tab active" data-day="1" onclick="switchDay(1)">第 1 天　下午</div>
+  <div class="tab" data-day="2" onclick="switchDay(2)">第 2 天　全天</div>
+  <div class="tab" data-day="3" onclick="switchDay(3)">第 3 天　全天</div>
+  <div class="tab" data-day="4" onclick="switchDay(4)">第 4 天　出發</div>
+</div>
+
+<!-- DAY 1 -->
+<div class="day-panel active" id="day1">
+  <div class="day-banner d1">
+    <h2>第 1 天　下午　飯店周邊漫步 ＋ 跳舞的房子</h2>
+    <p>步行環形路線，約 3 小時，全程步行無需搭車</p>
+  </div>
+  <div class="route-box rb1">
+    <strong>步行路線</strong>
+    飯店 → 瓦茨拉夫廣場 → 沿 Resslova 街西南 → 跳舞的房子 → 沿河短暫北行 → 折回 Ječná 街東行 → 國家博物館 → 返回飯店
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 飯店</div>
+        <div class="card-time">出發點</div>
+        <div class="card-name">Mamaison 飯店</div>
+        <div class="card-desc">Na Rybníčku 5，I. P. Pavlova 站步行 4 分鐘</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0748,14.4347" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#1D9E75"></div>
+      <div class="card-body">
+        <div class="card-time">約 10:30–11:30</div>
+        <div class="card-name">瓦茨拉夫廣場 Václavské náměstí</div>
+        <div class="card-desc">布拉格最主要的林蔭大街廣場，聖瓦茨拉夫雕像、1989 年天鵝絨革命舊地。沿途咖啡廳多，可邊走邊喝咖啡調整時差。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-trans">飯店步行 8 分鐘</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0800,14.4290" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#1D9E75"></div>
+      <div class="card-body">
+        <div class="new-badge">★ 新增景點</div>
+        <div class="card-time">約 11:30–12:15</div>
+        <div class="card-name new">跳舞的房子 Tančící dům</div>
+        <div class="card-desc">法蘭克蓋瑞設計的解構主義建築，外觀歪斜猶如相擁而舞。看外觀免費，頂樓露台可眺望城堡與河景。</div>
+        <div class="tags"><span class="tag t-new">新增</span><span class="tag t-tip">外觀免費</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0755,14.4138" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#1D9E75"></div>
+      <div class="card-body">
+        <div class="card-time">約 12:15–13:00</div>
+        <div class="card-name">午餐：Rašínovo nábřeží 河岸</div>
+        <div class="card-desc">跳舞的房子附近河岸有數家餐廳，邊用餐邊看伏爾塔瓦河景。</div>
+        <div class="tags"><span class="tag t-food">午餐</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0762,14.4150" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#1D9E75"></div>
+      <div class="card-body">
+        <div class="card-time">約 13:00–13:30</div>
+        <div class="card-name">沿河岸短暫北行，欣賞伏爾塔瓦河景</div>
+        <div class="card-desc">沿 Rašínovo nábřeží 往北步行約 5 分鐘，遠眺對岸城堡區輪廓，預覽明日行程。看完後折回，沿 Ječná 街往東步行約 10 分鐘直達國家博物館，不走回頭路。</div>
+        <div class="tags"><span class="tag t-sight">河岸景色</span><span class="tag t-trans">步行</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#1D9E75"></div>
+      <div class="card-body">
+        <div class="card-time">約 13:30–14:00</div>
+        <div class="card-name">國家博物館 Národní muzeum（外觀）</div>
+        <div class="card-desc">瓦茨拉夫廣場頂端的宏偉新文藝復興建築，外觀拍照即可。入館約 CZK 250，視體力決定。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-tip">入館可選 CZK 250</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0791,14.4322" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 飯店</div>
+        <div class="card-time">約 14:00 後</div>
+        <div class="card-name">返回飯店休息</div>
+        <div class="card-desc">時差調整日，建議早睡迎接第 2 天全天行程。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0748,14.4347" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<div class="day-panel" id="day2">
+  <div class="day-banner d2">
+    <h2>第 2 天　全天　舊城區 → 城堡區</h2>
+    <p>A 線綠線為主，由東往西推進，Hradčanská 折返不走回頭路</p>
+  </div>
+  <div class="route-box rb2">
+    <strong>地鐵路線</strong>
+    I. P. Pavlova →（C 線紅）→ Muzeum →（A 線綠）→ Staroměstská　｜　回程：Hradčanská →（A 線綠）→ Muzeum →（C 線紅）→ I. P. Pavlova
+  </div>
+
+  <div class="stop-card metro">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 飯店出發</div>
+        <div class="card-time">08:30</div>
+        <div class="card-name">Mamaison 飯店 → I. P. Pavlova 站</div>
+        <div class="card-desc">步行 4 分鐘至捷運站</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0748,14.4347" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#c92929"></div><div class="metro-label">C 線（紅）Letňany 方向 → 1 站 → Muzeum 換 A 線（綠）Nemocnice Motol 方向 → Staroměstská</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">09:00–10:30</div>
+        <div class="card-name">舊城廣場 ＆ 天文鐘 Staroměstské náměstí</div>
+        <div class="card-desc">天文鐘每整點報時，12 尊使徒像依序轉出，提恩教堂雙塔聳立廣場。早晨人少最佳拍照時段，09:00 整點前卡位。</div>
+        <div class="tags"><span class="tag t-sight">核心景點</span><span class="tag t-tip">整點前 5 分鐘卡位</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0875,14.4213" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">10:30–11:00</div>
+        <div class="card-name">哈維爾斯卡市集 Havelské tržiště</div>
+        <div class="card-desc">步行 3 分鐘。布拉格最古老露天市集，伴手禮一次購齊，下午 5 點收攤。</div>
+        <div class="tags"><span class="tag t-sight">市集</span><span class="tag t-food">伴手禮</span><span class="tag t-warn">17:00 收攤</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0849,14.4214" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">11:00–11:45</div>
+        <div class="card-name">查理大橋 Karlův most</div>
+        <div class="card-desc">30 座巴洛克聖像，伏爾塔瓦河全景。上午光線從東面打來，最佳拍照時段。</div>
+        <div class="tags"><span class="tag t-sight">核心景點</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0866,14.4114" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">11:45–12:00</div>
+        <div class="card-name">列儂牆 Lennonova zeď</div>
+        <div class="card-desc">過橋後右轉步行 5 分鐘。層層堆疊塗鴉，滿載反戰與和平字句，順路必拍。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-trans">過橋後步行 5 分鐘</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0854,14.4055" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">12:00–13:00</div>
+        <div class="card-name">午餐：小城區 Malá Strana</div>
+        <div class="card-desc">Nerudova 街或 Thunovská 街，多家傳統捷克餐廳。推薦 svíčková（燉牛肉配麵包餃）或烤豬腳。</div>
+        <div class="tags"><span class="tag t-food">午餐</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0891,14.4028" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">13:00–16:00</div>
+        <div class="card-name">布拉格城堡區 Pražský hrad</div>
+        <div class="card-desc">聖維特大教堂、舊皇宮、黃金巷套票約 CZK 250。從小城區步行上坡 15 分鐘，預留 3 小時。</div>
+        <div class="tags"><span class="tag t-sight">核心景點</span><span class="tag t-tip">預留 3 小時</span><span class="tag t-warn">坡道較多備體力</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0917,14.4004" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">16:00–17:00</div>
+        <div class="card-name">史特拉霍夫修道院 Strahovský klášter</div>
+        <div class="card-desc">城堡區步行 10 分鐘。巴洛克圖書館，修道院啤酒廠可小酌自釀啤酒。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-food">修道院啤酒</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0869,14.3878" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card metro">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="card-time">17:00</div>
+        <div class="card-name">Hradčanská 站折返</div>
+        <div class="card-desc">城堡區北側下坡步行至 Hradčanská 站。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0970,14.3905" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#1d9e75"></div><div class="metro-label">A 線（綠）Depo Hostivař 方向 → Muzeum 換 C 線（紅）Háje 方向 → I. P. Pavlova</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#185FA5"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 返回飯店</div>
+        <div class="card-time">18:30 起</div>
+        <div class="card-name">晚餐：Vinohrady 區</div>
+        <div class="card-desc">飯店附近步行可達，輕鬆結束長日行程。</div>
+        <div class="tags"><span class="tag t-food">晚餐</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<div class="day-panel" id="day3">
+  <div class="day-banner d3">
+    <h2>第 3 天　全天　猶太區 → 維謝赫拉德</h2>
+    <p>B 線 + C 線，動線成環完全不重複</p>
+  </div>
+  <div class="route-box rb3">
+    <strong>地鐵路線</strong>
+    I. P. Pavlova →（C 線紅）→ Florenc →（B 線黃）→ Náměstí Republiky　｜　下午：Florenc →（C 線紅）→ Vyšehrad →（C 線紅）→ I. P. Pavlova
+  </div>
+
+  <div class="stop-card metro">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 飯店出發</div>
+        <div class="card-time">08:30</div>
+        <div class="card-name">I. P. Pavlova → Florenc → Náměstí Republiky</div>
+        <div class="card-desc">共兩段換乘，約 12 分鐘。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0748,14.4347" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#c92929"></div><div class="metro-label">C 線（紅）Letňany 方向 → Florenc 換 B 線（黃）Zličín 方向 → Náměstí Republiky</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">09:00–09:45</div>
+        <div class="card-name">市政廳 Obecní dům ＆ 火藥塔 Prašná brána</div>
+        <div class="card-desc">出站即見，新藝術風格代表建築與舊城唯一留存城門。外觀欣賞為主，可查當日音樂會。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-tip">可查當日音樂會</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0876,14.4289" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">09:45–12:30</div>
+        <div class="card-name">猶太區 Josefov</div>
+        <div class="card-desc">六座會堂＋舊猶太墓地，聯票約 CZK 500。步行 10 分鐘。強烈建議提前網路購票，週六安息日部分館閉館。</div>
+        <div class="tags"><span class="tag t-sight">核心景點</span><span class="tag t-tip">提前購票</span><span class="tag t-warn">週六部分閉館</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0900,14.4178" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">12:30–13:30</div>
+        <div class="card-name">午餐：舊城廣場周邊</div>
+        <div class="card-desc">猶太區步行 5 分鐘。推薦 Lokal 或 Sisters（chlebíčky 開放式三明治）。</div>
+        <div class="tags"><span class="tag t-food">午餐</span><span class="tag t-tip">chlebíčky 道地小食</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0875,14.4213" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">13:30–14:30</div>
+        <div class="card-name">Palladium 購物中心</div>
+        <div class="card-desc">Náměstí Republiky 站旁，布拉格最大室內購物中心。波希米亞水晶、Becherovka、捷克啤酒等伴手禮。</div>
+        <div class="tags"><span class="tag t-food">購物</span><span class="tag t-tip">伴手禮推薦</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0882,14.4292" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card metro">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">14:30</div>
+        <div class="card-name">Florenc 換 C 線南下 Vyšehrad</div>
+        <div class="card-desc">B 線返回 Florenc，換 C 線（Háje 方向）兩站至 Vyšehrad。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0910,14.4391" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#c92929"></div><div class="metro-label">C 線（紅）Háje 方向 → 2 站 → Vyšehrad　約 10 分鐘</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">15:00–17:00</div>
+        <div class="card-name">維謝赫拉德 Vyšehrad</div>
+        <div class="card-desc">古城堡遺址俯瞰伏爾塔瓦河，人少清幽。德弗札克與史麥塔納長眠於此，聖彼得保羅教堂新哥德式雙塔壯麗。園區免費入園。</div>
+        <div class="tags"><span class="tag t-sight">景點</span><span class="tag t-tip">免費入園</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0648,14.4186" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card metro">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="card-time">17:00</div>
+        <div class="card-name">Vyšehrad 站北返</div>
+        <div class="card-desc">往 Letňany 方向，兩站至 I. P. Pavlova。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0631,14.4284" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#c92929"></div><div class="metro-label">C 線（紅）Letňany 方向 → 2 站 → I. P. Pavlova　約 5 分鐘</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#854F0B"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 返回飯店</div>
+        <div class="card-time">19:00 起</div>
+        <div class="card-name">告別晚餐 ＋ 打包行李</div>
+        <div class="card-desc">Vinohrady 街區最後一頓捷克晚餐，晚間完成行李整理，備妥明早水與火車午餐。</div>
+        <div class="tags"><span class="tag t-food">晚餐</span><span class="tag t-warn">備好 RJ 55 上的水與午餐</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 4 -->
+<div class="day-panel" id="day4">
+  <div class="day-banner d4">
+    <h2>第 4 天　早上　前往維也納</h2>
+    <p>07:55 出門 → 08:37 RJ 55 發車 → 12:49 抵達維也納</p>
+  </div>
+  <div class="route-box rb4">
+    <strong>地鐵路線</strong>
+    I. P. Pavlova →（C 線紅，Letňany 方向，1 站）→ Hlavní nádraží（Praha hl.n 中央火車站）
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#444441"></div>
+      <div class="card-body">
+        <div class="hotel-badge">🏠 飯店出發</div>
+        <div class="card-time">07:55</div>
+        <div class="card-name">Mamaison 飯店出發</div>
+        <div class="card-desc">步行 4 分鐘至 I. P. Pavlova 站，須在 08:10 前抵達火車站大廳。</div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0748,14.4347" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+    <div class="metro-row"><div class="metro-dot" style="background:#c92929"></div><div class="metro-label">C 線（紅）Letňany 方向 → 1 站 → Hlavní nádraží</div></div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#444441"></div>
+      <div class="card-body">
+        <div class="card-time">08:10 前抵達</div>
+        <div class="card-name">Praha hl.n 中央火車站</div>
+        <div class="card-desc">進站找 Odjezd（出發）電子看板，搜尋「RJ 55」或「08:37 Wien」。月台號碼發車前 15–20 分鐘才顯示。Level -2 是主大廳，月台在 Level 0（地面層）。</div>
+        <div class="tags"><span class="tag t-trans">火車站</span><span class="tag t-tip">找 RJ 55 看板</span><span class="tag t-warn">月台發車前 15 分才顯示</span></div>
+        <a class="gmaps-btn" href="https://maps.google.com/?q=50.0831,14.4356" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          在 Google Maps 開啟
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="stop-card">
+    <div class="card-top">
+      <div class="card-accent" style="background:#444441"></div>
+      <div class="card-body">
+        <div class="card-time">08:37 發車　12:49 抵達</div>
+        <div class="card-name">RJ 55 → Wien Hbf 維也納中央車站</div>
+        <div class="card-desc">Coach 23 安靜車廂，座位 44 / 46。終點看板可能顯示 Villach 或 Graz，只要車號是 RJ 55 即正確。水與午餐請在站內預先購買。</div>
+        <div class="tags"><span class="tag t-trans">RJ 55</span><span class="tag t-tip">Coach 23，座位 44/46</span><span class="tag t-warn">上車前買水和午餐</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-footer">
+    <strong>票種提醒</strong>
+    布拉格使用 PID 月票，含捷運 A／B／C 線及機場巴士全程。捷克克朗參考匯率：1 EUR ≈ 25 CZK。
+  </div>
+</div>
+
+<script>
+function switchDay(day) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.day === day));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.toggle('active', p.id === 'day'+day));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>

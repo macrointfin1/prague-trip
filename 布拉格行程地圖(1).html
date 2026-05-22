@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>布拉格行程地圖　Praha Itinerary Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif;background:#f0f0f0;height:100vh;display:flex;flex-direction:column}
+#header{background:#1a1a1a;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+#header h1{font-size:18px;font-weight:600;letter-spacing:.05em}
+#header p{font-size:12px;color:#aaa;margin-top:2px}
+#tabs{display:flex;gap:0;background:#fff;border-bottom:2px solid #e0e0e0;flex-shrink:0}
+.tab{padding:10px 22px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;color:#666;white-space:nowrap}
+.tab:hover{color:#333;background:#f8f8f8}
+.tab.active{color:#fff;border-bottom-color:transparent}
+.tab[data-day="1"].active{background:#1D9E75;border-bottom-color:#1D9E75}
+.tab[data-day="2"].active{background:#185FA5;border-bottom-color:#185FA5}
+.tab[data-day="3"].active{background:#854F0B;border-bottom-color:#854F0B}
+.tab[data-day="4"].active{background:#444441;border-bottom-color:#444441}
+#main{display:flex;flex:1;overflow:hidden}
+#sidebar{width:320px;flex-shrink:0;background:#fff;overflow-y:auto;border-right:1px solid #e0e0e0}
+#map{flex:1}
+.day-header{padding:14px 16px;color:#fff;font-size:13px;font-weight:600;position:sticky;top:0;z-index:10}
+.day-1-bg{background:#1D9E75}
+.day-2-bg{background:#185FA5}
+.day-3-bg{background:#854F0B}
+.day-4-bg{background:#444441}
+.day-header .sub{font-size:11px;font-weight:400;opacity:.85;margin-top:3px}
+.stop-item{display:flex;gap:0;cursor:pointer;transition:background .15s;border-bottom:1px solid #f0f0f0}
+.stop-item:hover{background:#f5f5f5}
+.stop-item.active{background:#EFF6FF}
+.stop-left{width:36px;display:flex;flex-direction:column;align-items:center;padding-top:14px;flex-shrink:0}
+.stop-dot-outer{width:12px;height:12px;border-radius:50%;border:2px solid;background:#fff;flex-shrink:0}
+.stop-line{width:2px;flex:1;margin:3px 0;min-height:12px}
+.stop-right{flex:1;padding:12px 12px 12px 6px}
+.stop-time{font-size:10px;color:#999;margin-bottom:2px}
+.stop-name{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:3px;line-height:1.3}
+.stop-name.new-spot{color:#0F6E56}
+.stop-desc{font-size:11px;color:#666;line-height:1.5}
+.stop-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.tag{font-size:10px;padding:1px 6px;border-radius:8px;background:#f0f0f0;color:#666}
+.tag-sight{background:#E1F5EE;color:#085041}
+.tag-food{background:#FFF3E0;color:#7B3F00}
+.tag-trans{background:#F0F0F0;color:#555}
+.tag-tip{background:#E3F2FD;color:#0D47A1}
+.tag-warn{background:#FBE9E7;color:#8B1A00}
+.tag-new{background:#C8F5E5;color:#085041;font-weight:600}
+.legend{padding:12px 14px;border-top:1px solid #eee;background:#fafafa}
+.legend-title{font-size:11px;font-weight:600;color:#555;margin-bottom:8px}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:#555}
+.legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.legend-line{width:24px;height:3px;flex-shrink:0;border-radius:2px}
+.leaflet-popup-content-wrapper{border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.leaflet-popup-content{margin:12px 14px;font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif}
+.popup-time{font-size:11px;color:#999;margin-bottom:3px}
+.popup-name{font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:5px;line-height:1.3}
+.popup-desc{font-size:12px;color:#555;line-height:1.55;max-width:220px}
+.popup-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.route-note{padding:10px 14px;background:#fffde7;border-top:1px solid #fff59d;font-size:11px;color:#5D4037;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>布拉格行程地圖　Praha Itinerary Map</h1>
+    <p>Mamaison Residence Downtown Prague　Na Rybníčku 5, Praha 2　｜　2.5 天 + 出發日</p>
+  </div>
+</div>
+
+<div id="tabs">
+  <div class="tab active" data-day="1" onclick="switchDay(1)">第 1 天　下午</div>
+  <div class="tab" data-day="2" onclick="switchDay(2)">第 2 天　全天</div>
+  <div class="tab" data-day="3" onclick="switchDay(3)">第 3 天　全天</div>
+  <div class="tab" data-day="4" onclick="switchDay(4)">第 4 天　出發</div>
+</div>
+
+<div id="main">
+  <div id="sidebar"></div>
+  <div id="map"></div>
+</div>
+
+<script>
+const HOTEL = [50.0748, 14.4347];
+
+const DAYS = {
+  1: {
+    title: "第 1 天　下午　飯店周邊漫步",
+    sub: "步行環形路線，約 3 小時，全程步行",
+    bgClass: "day-1-bg",
+    color: "#1D9E75",
+    routeNote: "路線：飯店 → 瓦茨拉夫廣場 → Resslova 街西南 → 跳舞的房子 → 沿河短暫北行 → 折回 Ječná 街東行 → 國家博物館 → 返回飯店",
+    walkRoute: [
+      [50.0748,14.4347],
+      [50.0800,14.4290],[50.0790,14.4270],[50.0775,14.4220],[50.0763,14.4180],[50.0755,14.4138],
+      [50.0760,14.4140],[50.0763,14.4150],
+      [50.0768,14.4180],[50.0773,14.4230],[50.0778,14.4280],[50.0791,14.4322],
+      [50.0748,14.4347]
+    ],
+    metroLines: [],
+    stops: [
+      {lat:50.0748,lng:14.4347,time:"出發點",name:"Mamaison 飯店",desc:"Na Rybníčku 5，步行 4 分鐘至 I. P. Pavlova 站",tags:[{t:"起點",c:"trans"}],isHotel:true,isNew:false},
+      {lat:50.0800,lng:14.4290,time:"約 10:30–11:30",name:"瓦茨拉夫廣場 Václavské náměstí",desc:"布拉格最主要的林蔭大街廣場，聖瓦茨拉夫雕像、1989 年天鵝絨革命舊地。步行約 8 分鐘可達。",tags:[{t:"景點",c:"sight"},{t:"步行 8 分鐘",c:"trans"}],isNew:false},
+      {lat:50.0755,lng:14.4138,time:"約 11:30–12:15",name:"跳舞的房子 Tančící dům ★",desc:"法蘭克蓋瑞設計的解構主義建築，外觀歪斜猶如相擁而舞。看外觀免費，頂樓露台可眺望城堡與河景。",tags:[{t:"新增景點",c:"new"},{t:"外觀免費",c:"tip"}],isNew:true},
+      {lat:50.0762,lng:14.4155,time:"約 12:15–13:00",name:"午餐：Rašínovo nábřeží 河岸",desc:"跳舞的房子附近河岸有數家餐廳，邊用餐邊看伏爾塔瓦河景。",tags:[{t:"午餐",c:"food"}],isNew:false},
+      {lat:50.0768,lng:14.4200,time:"約 13:00–13:30",name:"沿河岸短暫北行，欣賞伏爾塔瓦河景",desc:"沿 Rašínovo nábřeží 往北短暫步行，遠眺對岸城堡輪廓，預覽明日行程，再折回 Ječná 街東行。",tags:[{t:"河岸景色",c:"sight"},{t:"步行",c:"trans"}],isNew:false},
+      {lat:50.0791,lng:14.4322,time:"約 13:30–14:00",name:"國家博物館 Národní muzeum（外觀）",desc:"瓦茨拉夫廣場頂端的宏偉新文藝復興建築，外觀拍照即可。入館約 CZK 250，視體力決定。",tags:[{t:"景點",c:"sight"},{t:"入館可選",c:"tip"}],isNew:false},
+      {lat:50.0748,lng:14.4347,time:"約 14:00 後",name:"返回飯店休息",desc:"步行約 10 分鐘回飯店，時差調整日建議早睡。",tags:[{t:"返回",c:"trans"}],isNew:false},
+    ]
+  },
+  2: {
+    title: "第 2 天　全天　舊城區 → 城堡區",
+    sub: "A 線綠線為主，由東往西推進，Hradčanská 折返",
+    bgClass: "day-2-bg",
+    color: "#185FA5",
+    routeNote: "地鐵：I. P. Pavlova →（C 線）→ Muzeum →（A 線）→ Staroměstská　回程：Hradčanská →（A 線）→ Muzeum →（C 線）→ I. P. Pavlova",
+    walkRoute: [
+      [50.0869,14.4170],[50.0875,14.4213],
+      [50.0849,14.4214],
+      [50.0866,14.4114],
+      [50.0854,14.4055],
+      [50.0880,14.4028],
+      [50.0909,14.3998],[50.0917,14.4004],
+      [50.0869,14.3878],
+      [50.0970,14.3905]
+    ],
+    metroLines: [
+      {coords:[[50.0752,14.4361],[50.0783,14.4308]],color:"#c92929",label:"C 線"},
+      {coords:[[50.0783,14.4308],[50.0869,14.4170]],color:"#1d9e75",label:"A 線"},
+      {coords:[[50.0970,14.3905],[50.0783,14.4308]],color:"#1d9e75",label:"A 線回程",dash:true},
+      {coords:[[50.0783,14.4308],[50.0752,14.4361]],color:"#c92929",label:"C 線回程",dash:true},
+    ],
+    stops: [
+      {lat:50.0748,lng:14.4347,time:"08:30 出發",name:"Mamaison 飯店",desc:"步行 4 分鐘至 I. P. Pavlova 站",tags:[{t:"起點",c:"trans"}],isHotel:true,isNew:false},
+      {lat:50.0752,lng:14.4361,time:"08:30",name:"I. P. Pavlova 站（C 線）",desc:"搭 C 線（Letňany 方向）一站至 Muzeum，換 A 線（Nemocnice Motol 方向）至 Staroměstská。",tags:[{t:"捷運站",c:"trans"},{t:"C 線紅線",c:"trans"}],isMetro:true,metroColor:"#c92929",isNew:false},
+      {lat:50.0783,lng:14.4308,time:"08:38",name:"Muzeum 站（A/C 換乘）",desc:"換乘 A 線綠線，往 Nemocnice Motol 方向（即往西），下一站即 Staroměstská。",tags:[{t:"換乘站",c:"trans"},{t:"A/C 交會",c:"trans"}],isMetro:true,metroColor:"#888",isNew:false},
+      {lat:50.0869,lng:14.4170,time:"08:48",name:"Staroměstská 站（A 線）",desc:"出站即舊城區，步行 5 分鐘至舊城廣場。",tags:[{t:"捷運站",c:"trans"},{t:"A 線綠線",c:"trans"}],isMetro:true,metroColor:"#1d9e75",isNew:false},
+      {lat:50.0875,lng:14.4213,time:"09:00–10:30",name:"舊城廣場 ＆ 天文鐘",desc:"天文鐘每整點報時，12 尊使徒像依序轉出，提恩教堂雙塔聳立廣場。早晨人少，09:00 整點前卡位。",tags:[{t:"核心景點",c:"sight"},{t:"整點前卡位",c:"tip"}],isNew:false},
+      {lat:50.0849,lng:14.4214,time:"10:30–11:00",name:"哈維爾斯卡市集 Havelské tržiště",desc:"布拉格最古老露天市集，步行 3 分鐘。伴手禮一次購齊，下午 5 點收攤。",tags:[{t:"市集",c:"sight"},{t:"伴手禮",c:"food"},{t:"17:00 收攤",c:"warn"}],isNew:false},
+      {lat:50.0866,lng:14.4114,time:"11:00–11:45",name:"查理大橋 Karlův most",desc:"30 座巴洛克聖像，伏爾塔瓦河全景。上午光線從東面打來，最佳拍照時段。",tags:[{t:"核心景點",c:"sight"}],isNew:false},
+      {lat:50.0854,lng:14.4055,time:"11:45–12:00",name:"列儂牆 Lennonova zeď",desc:"過橋後右轉步行 5 分鐘。層層堆疊塗鴉，滿載反戰與和平字句，順路必拍。",tags:[{t:"景點",c:"sight"},{t:"過橋後 5 分鐘",c:"trans"}],isNew:false},
+      {lat:50.0880,lng:14.4028,time:"12:00–13:00",name:"午餐：小城區 Malá Strana",desc:"Nerudova 街或 Thunovská 街，多家傳統捷克餐廳。推薦 svíčková 或烤豬腳。",tags:[{t:"午餐",c:"food"}],isNew:false},
+      {lat:50.0917,lng:14.4004,time:"13:00–16:00",name:"布拉格城堡區 Pražský hrad",desc:"聖維特大教堂、舊皇宮、黃金巷套票約 CZK 250。從小城區步行上坡 15 分鐘，預留 3 小時。",tags:[{t:"核心景點",c:"sight"},{t:"預留 3 小時",c:"tip"},{t:"坡道較多",c:"warn"}],isNew:false},
+      {lat:50.0869,lng:14.3878,time:"16:00–17:00",name:"史特拉霍夫修道院 Strahovský klášter",desc:"城堡區步行 10 分鐘。巴洛克圖書館，修道院啤酒廠可小酌自釀啤酒。",tags:[{t:"景點",c:"sight"},{t:"修道院啤酒",c:"food"}],isNew:false},
+      {lat:50.0970,lng:14.3905,time:"17:00",name:"Hradčanská 站（A 線）折返",desc:"城堡區北側下坡步行至 Hradčanská，搭 A 線（Depo Hostivař 方向）至 Muzeum，換 C 線回 I. P. Pavlova。",tags:[{t:"捷運站",c:"trans"},{t:"A 線綠線",c:"trans"}],isMetro:true,metroColor:"#1d9e75",isNew:false},
+      {lat:50.0748,lng:14.4347,time:"18:30 起",name:"晚餐 ＋ 返回飯店",desc:"Vinohrady 區步行可達，輕鬆結束長日行程。",tags:[{t:"晚餐",c:"food"},{t:"終點",c:"trans"}],isHotel:true,isNew:false},
+    ]
+  },
+  3: {
+    title: "第 3 天　全天　猶太區 → 新城區 → 維謝赫拉德",
+    sub: "B 線 + C 線，動線成環完全不重複",
+    bgClass: "day-3-bg",
+    color: "#854F0B",
+    routeNote: "地鐵：I. P. Pavlova →（C）→ Florenc →（B）→ Náměstí Republiky　下午：Florenc →（C）→ Vyšehrad →（C）→ I. P. Pavlova",
+    walkRoute: [
+      [50.0882,14.4292],[50.0876,14.4289],
+      [50.0900,14.4178],
+      [50.0875,14.4213],
+      [50.0882,14.4292],
+      [50.0648,14.4186],
+    ],
+    metroLines: [
+      {coords:[[50.0752,14.4361],[50.0910,14.4391]],color:"#c92929",label:"C 線"},
+      {coords:[[50.0910,14.4391],[50.0882,14.4292]],color:"#d4a800",label:"B 線"},
+      {coords:[[50.0910,14.4391],[50.0631,14.4284]],color:"#c92929",label:"C 線南下",dash:false},
+      {coords:[[50.0631,14.4284],[50.0752,14.4361]],color:"#c92929",label:"C 線北返",dash:true},
+    ],
+    stops: [
+      {lat:50.0748,lng:14.4347,time:"08:30 出發",name:"Mamaison 飯店",desc:"步行 4 分鐘至 I. P. Pavlova 站",tags:[{t:"起點",c:"trans"}],isHotel:true,isNew:false},
+      {lat:50.0752,lng:14.4361,time:"08:30",name:"I. P. Pavlova 站（C 線）",desc:"搭 C 線（Letňany 方向）至 Florenc，換 B 線至 Náměstí Republiky。",tags:[{t:"捷運站",c:"trans"},{t:"C 線紅線",c:"trans"}],isMetro:true,metroColor:"#c92929",isNew:false},
+      {lat:50.0910,lng:14.4391,time:"08:38",name:"Florenc 站（B/C 換乘）",desc:"換乘 B 線黃線，往 Zličín 方向（往西），下一站即 Náměstí Republiky。",tags:[{t:"換乘站",c:"trans"},{t:"B/C 交會",c:"trans"}],isMetro:true,metroColor:"#888",isNew:false},
+      {lat:50.0882,lng:14.4292,time:"08:45",name:"Náměstí Republiky 站（B 線）",desc:"出站即見市政廳與火藥塔。",tags:[{t:"捷運站",c:"trans"},{t:"B 線黃線",c:"trans"}],isMetro:true,metroColor:"#d4a800",isNew:false},
+      {lat:50.0876,lng:14.4289,time:"09:00–09:45",name:"市政廳 Obecní dům ＆ 火藥塔",desc:"新藝術風格代表建築與舊城唯一留存城門，出站即見，外觀欣賞為主。可查當日音樂會。",tags:[{t:"景點",c:"sight"},{t:"可查音樂會",c:"tip"}],isNew:false},
+      {lat:50.0900,lng:14.4178,time:"09:45–12:30",name:"猶太區 Josefov",desc:"六座會堂＋舊猶太墓地，聯票約 CZK 500。步行 10 分鐘。強烈建議提前網路購票，週六安息日部分館閉館。",tags:[{t:"核心景點",c:"sight"},{t:"提前購票",c:"tip"},{t:"週六部分閉館",c:"warn"}],isNew:false},
+      {lat:50.0875,lng:14.4213,time:"12:30–13:30",name:"午餐：舊城廣場周邊",desc:"猶太區步行 5 分鐘。推薦 Lokal 或 Sisters（chlebíčky 開放式三明治）。",tags:[{t:"午餐",c:"food"},{t:"chlebíčky 道地小食",c:"tip"}],isNew:false},
+      {lat:50.0882,lng:14.4292,time:"13:30–14:30",name:"Palladium 購物中心",desc:"Náměstí Republiky 站旁，布拉格最大室內購物中心。波希米亞水晶、Becherovka、捷克啤酒等伴手禮。",tags:[{t:"購物",c:"food"},{t:"伴手禮",c:"tip"}],isNew:false},
+      {lat:50.0910,lng:14.4391,time:"14:30",name:"Florenc 換 C 線南下",desc:"B 線返回 Florenc，換 C 線（Háje 方向）兩站至 Vyšehrad。",tags:[{t:"換乘站",c:"trans"}],isMetro:true,metroColor:"#888",isNew:false},
+      {lat:50.0631,lng:14.4284,time:"14:45",name:"Vyšehrad 站（C 線）",desc:"出站步行 5 分鐘進入維謝赫拉德古城堡區。",tags:[{t:"捷運站",c:"trans"},{t:"C 線紅線",c:"trans"}],isMetro:true,metroColor:"#c92929",isNew:false},
+      {lat:50.0648,lng:14.4186,time:"15:00–17:00",name:"維謝赫拉德 Vyšehrad",desc:"古城堡遺址俯瞰伏爾塔瓦河，人少清幽。德弗札克與史麥塔納長眠於此，聖彼得保羅教堂新哥德式雙塔壯麗。園區免費。",tags:[{t:"景點",c:"sight"},{t:"免費入園",c:"tip"}],isNew:false},
+      {lat:50.0631,lng:14.4284,time:"17:00",name:"Vyšehrad 站北返",desc:"往 Letňany 方向，兩站至 I. P. Pavlova。",tags:[{t:"捷運站",c:"trans"},{t:"2 站 5 分鐘",c:"trans"}],isMetro:true,metroColor:"#c92929",isNew:false},
+      {lat:50.0748,lng:14.4347,time:"19:00 起",name:"告別晚餐 ＋ 打包行李",desc:"Vinohrady 街區最後一頓捷克晚餐，晚間完成行李整理，備妥明早水與火車午餐。",tags:[{t:"晚餐",c:"food"},{t:"備好 RJ55 午餐",c:"warn"}],isHotel:true,isNew:false},
+    ]
+  },
+  4: {
+    title: "第 4 天　早上　前往維也納",
+    sub: "07:55 出門 → 08:37 RJ 55 發車 → 12:49 抵達維也納",
+    bgClass: "day-4-bg",
+    color: "#444441",
+    routeNote: "地鐵：I. P. Pavlova →（C 線，Letňany 方向，1 站）→ Hlavní nádraží（Praha hl.n）火車站",
+    walkRoute: [],
+    metroLines: [
+      {coords:[[50.0752,14.4361],[50.0831,14.4356]],color:"#c92929",label:"C 線"},
+    ],
+    stops: [
+      {lat:50.0748,lng:14.4347,time:"07:55",name:"Mamaison 飯店出發",desc:"步行 4 分鐘至 I. P. Pavlova 站，須在 08:10 前抵達火車站大廳。",tags:[{t:"起點",c:"trans"}],isHotel:true,isNew:false},
+      {lat:50.0752,lng:14.4361,time:"07:59",name:"I. P. Pavlova 站（C 線）",desc:"搭 C 線（Letňany 方向），一站直達 Hlavní nádraží。",tags:[{t:"捷運站",c:"trans"},{t:"C 線紅線",c:"trans"}],isMetro:true,metroColor:"#c92929",isNew:false},
+      {lat:50.0831,lng:14.4356,time:"08:10 前",name:"Praha hl.n 中央火車站",desc:"進站找 Odjezd（出發）電子看板，找「RJ 55」或「08:37 Wien」。月台號碼發車前 15–20 分鐘才顯示。Level -2 是主大廳，月台在 Level 0（地面層）。",tags:[{t:"火車站",c:"trans"},{t:"找 RJ 55 看板",c:"tip"},{t:"月台發車前 15 分才顯示",c:"warn"}],isNew:false},
+      {lat:50.0831,lng:14.4356,time:"08:37 發車",name:"RJ 55 → Wien Hbf　12:49 抵達",desc:"Coach 23 安靜車廂，座位 44 / 46。終點看板可能顯示 Villach 或 Graz，只要車號是 RJ 55 即正確。水與午餐請在站內預先購買。",tags:[{t:"RJ 55",c:"trans"},{t:"Coach 23，座位 44/46",c:"tip"},{t:"上車前買水和午餐",c:"warn"}],isNew:false},
+    ]
+  }
+};
+
+// Map colors per day
+const DAY_COLORS = {1:"#1D9E75", 2:"#185FA5", 3:"#854F0B", 4:"#444441"};
+
+let currentDay = 1;
+let map = null;
+let markersLayer = null;
+let routeLayer = null;
+let metroLayer = null;
+
+function createIcon(color, isMetro, isHotel, number) {
+  if (isHotel) {
+    return L.divIcon({
+      className:'',
+      html:`<div style="width:28px;height:28px;background:#185FA5;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div>`,
+      iconSize:[28,28], iconAnchor:[14,14]
+    });
+  }
+  if (isMetro) {
+    const bg = color || '#888';
+    return L.divIcon({
+      className:'',
+      html:`<div style="width:20px;height:20px;background:${bg};border:2px solid #fff;border-radius:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg></div>`,
+      iconSize:[20,20], iconAnchor:[10,10]
+    });
+  }
+  return L.divIcon({
+    className:'',
+    html:`<div style="width:30px;height:30px;background:${color};border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35);font-family:Arial">${number}</div>`,
+    iconSize:[30,30], iconAnchor:[15,15]
+  });
+}
+
+function tagClass(c) {
+  return {sight:'tag-sight',food:'tag-food',trans:'tag-trans',tip:'tag-tip',warn:'tag-warn',new:'tag-new'}[c]||'tag';
+}
+
+function buildSidebar(dayNum) {
+  const d = DAYS[dayNum];
+  const col = d.color;
+  let html = `<div class="day-header ${d.bgClass}"><div>${d.title}</div><div class="sub">${d.sub}</div></div>`;
+  html += `<div class="route-note">${d.routeNote}</div>`;
+
+  let sightNum = 0;
+  d.stops.forEach((s, i) => {
+    const isSight = !s.isMetro && !s.isHotel;
+    if (isSight) sightNum++;
+    const num = isSight ? sightNum : '';
+    const dotColor = s.isMetro ? (s.metroColor||'#888') : s.isHotel ? '#185FA5' : col;
+    const nameClass = s.isNew ? 'stop-name new-spot' : 'stop-name';
+    const tags = (s.tags||[]).map(t=>`<span class="tag ${tagClass(t.c)}">${t.t}</span>`).join('');
+    html += `
+      <div class="stop-item" id="sb-${i}" onclick="focusStop(${i})">
+        <div class="stop-left">
+          <div class="stop-dot-outer" style="border-color:${dotColor};${s.isHotel||s.isMetro?'background:'+dotColor+';':''}" ></div>
+          ${i<d.stops.length-1?`<div class="stop-line" style="background:#e0e0e0"></div>`:''}
+        </div>
+        <div class="stop-right">
+          <div class="stop-time">${s.time}</div>
+          <div class="${nameClass}">${s.name}</div>
+          <div class="stop-desc">${s.desc}</div>
+          ${tags?`<div class="stop-tags">${tags}</div>`:''}
+        </div>
+      </div>`;
+  });
+
+  html += `<div class="legend" style="margin-top:8px">
+    <div class="legend-title">圖例</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#185FA5"></div>飯店</div>
+    <div class="legend-item"><div class="legend-dot" style="background:${col}"></div>景點</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#888;border-radius:3px"></div>地鐵站</div>
+    <div class="legend-item"><div class="legend-line" style="background:#1d9e75"></div>A 線（綠）</div>
+    <div class="legend-item"><div class="legend-line" style="background:#d4a800"></div>B 線（黃）</div>
+    <div class="legend-item"><div class="legend-line" style="background:#c92929"></div>C 線（紅）</div>
+    <div class="legend-item"><div class="legend-line" style="background:${col}"></div>步行路線</div>
+  </div>`;
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function buildMap(dayNum) {
+  const d = DAYS[dayNum];
+  if (markersLayer) map.removeLayer(markersLayer);
+  if (routeLayer) map.removeLayer(routeLayer);
+  if (metroLayer) map.removeLayer(metroLayer);
+
+  markersLayer = L.layerGroup();
+  routeLayer = L.layerGroup();
+  metroLayer = L.layerGroup();
+
+  // Walk route
+  if (d.walkRoute && d.walkRoute.length > 1) {
+    L.polyline(d.walkRoute, {color: d.color, weight:3, opacity:.7, dashArray:'6 4'}).addTo(routeLayer);
+  }
+
+  // Metro lines
+  (d.metroLines||[]).forEach(ml => {
+    L.polyline(ml.coords, {
+      color: ml.color, weight: 4, opacity: .85,
+      dashArray: ml.dash ? '8 5' : null
+    }).addTo(metroLayer);
+  });
+
+  // Markers
+  let sightNum = 0;
+  const markers = [];
+  d.stops.forEach((s, i) => {
+    const isSight = !s.isMetro && !s.isHotel;
+    if (isSight) sightNum++;
+    const icon = createIcon(d.color, s.isMetro, s.isHotel, isSight ? sightNum : '');
+    const m = L.marker([s.lat, s.lng], {icon})
+      .bindPopup(`
+        <div class="popup-time">${s.time}</div>
+        <div class="popup-name">${s.name}</div>
+        <div class="popup-desc">${s.desc}</div>
+        <div class="popup-tags">${(s.tags||[]).map(t=>`<span class="tag ${tagClass(t.c)}">${t.t}</span>`).join('')}</div>
+      `, {maxWidth:260})
+      .addTo(markersLayer);
+    m.on('click', () => highlightSidebar(i));
+    markers.push(m);
+  });
+
+  routeLayer.addTo(map);
+  metroLayer.addTo(map);
+  markersLayer.addTo(map);
+
+  // Fit bounds
+  const allCoords = d.stops.map(s => [s.lat, s.lng]);
+  if (d.walkRoute) allCoords.push(...d.walkRoute);
+  if (allCoords.length > 0) {
+    map.fitBounds(L.latLngBounds(allCoords).pad(0.12));
+  }
+
+  window._markers = markers;
+}
+
+function highlightSidebar(i) {
+  document.querySelectorAll('.stop-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('sb-'+i);
+  if (el) { el.classList.add('active'); el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+
+function focusStop(i) {
+  const d = DAYS[currentDay];
+  const s = d.stops[i];
+  map.setView([s.lat, s.lng], 16, {animate:true});
+  if (window._markers && window._markers[i]) window._markers[i].openPopup();
+  highlightSidebar(i);
+}
+
+function switchDay(day) {
+  currentDay = day;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', +t.dataset.day === day);
+  });
+  buildSidebar(day);
+  buildMap(day);
+}
+
+window.addEventListener('load', () => {
+  map = L.map('map', {zoomControl:true}).setView([50.08, 14.42], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19
+  }).addTo(map);
+  switchDay(1);
+});
+</script>
+</body>
+</html>
